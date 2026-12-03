@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: "平台标识（x86-64 / allwinner / rockchip / mt7621 / filogic），用于缓存 key、产物整理和 Release 命名"
+        description: "平台标识（BLLW-x86-64 / BLLW-allwinner / BLLW-rockchip / BLLW-mt7621 / BLLW-filogic），用于缓存 key、产物整理和 Release 命名"
         required: true
         type: string
       branch:
@@ -220,9 +220,9 @@ jobs:
           done
 
           cd openwrt
-          bash "$GITHUB_WORKSPACE/scripts/init-settings.sh"
+          bash "$GITHUB_WORKSPACE/scripts/init-settings-BLLW.sh"
           bash "$GITHUB_WORKSPACE/scripts/target-patches.sh" "$PLATFORM"
-          bash "$GITHUB_WORKSPACE/scripts/packages.sh"
+          bash "$GITHUB_WORKSPACE/scripts/packages-BLLW.sh"
           bash "$GITHUB_WORKSPACE/scripts/homeproxy.sh"
           # adblock 出厂默认关闭（只改固件里的默认配置，升级时 sysupgrade 会保留用户设置）
           bash "$GITHUB_WORKSPACE/scripts/adblock-settings.sh"
@@ -266,7 +266,7 @@ jobs:
         run: df -hT /
 
       - name: 整理产物
-        run: bash "$GITHUB_WORKSPACE/scripts/organize.sh" "${{ inputs.platform }}"
+        run: bash "$GITHUB_WORKSPACE/scripts/organize-BLLW.sh" "${{ inputs.platform }}"
 
       - name: 发布 Release
         uses: softprops/action-gh-release@v2
