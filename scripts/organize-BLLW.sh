@@ -33,7 +33,7 @@ case "$PLATFORM" in
   BLLW-allwinner)
     PREFIX="sunxi-cortexa53-"
     ;;
-  BLLW-rockchip|rk3568)
+  BLLW-rockchip|BLLW-rk3568)
     rm -f ./*.bin
     PREFIX="rockchip-armv8-"
     ;;
