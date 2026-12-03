@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: "平台标识（BLLW-x86-64 / BLLW-allwinner / BLLW-rockchip / BLLW-mt7621 / BLLW-filogic），用于缓存 key、产物整理和 Release 命名"
+        description: "平台标识（ BLLW-x86-64 / BLLW-allwinner / BLLW-rockchip / BLLW-mt7621 / BLLW-filogic），用于缓存 key、产物整理和 Release 命名"
         required: true
         type: string
       branch:
