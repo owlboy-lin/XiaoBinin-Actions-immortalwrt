@@ -265,6 +265,12 @@ jobs:
         if: always() && !cancelled()
         run: df -hT /
 
+      - name: 上传固件目录
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: ${{ inputs.platform }}-${{ inputs.branch }}-"$TZ"
+          path: ${{ env.FIRMWARE }}
+          
       - name: 整理产物
         run: bash "$GITHUB_WORKSPACE/scripts/organize-BLLW.sh" "${{ inputs.platform }}"
 
