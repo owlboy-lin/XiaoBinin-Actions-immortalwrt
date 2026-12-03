@@ -27,20 +27,20 @@ rm -rf ./packages
 # 2. 按平台决定保留哪些文件、去掉哪个文件名前缀
 PREFIX=""
 case "$PLATFORM" in
-  x86-64)
+  BLLW-x86-64)
     rm -f ./*.bin
     ;;
-  allwinner)
+  BLLW-allwinner)
     PREFIX="sunxi-cortexa53-"
     ;;
-  rockchip|rk3568)
+  BLLW-rockchip|rk3568)
     rm -f ./*.bin
     PREFIX="rockchip-armv8-"
     ;;
-  mt7621)
+  BLLW-mt7621)
     PREFIX="ramips-mt7621-"
     ;;
-  filogic)
+  BLLW-filogic)
     rm -f ./*uboot.fip ./*gpt.bin ./*preloader.bin ./*recovery.itb ./*kernel.bin ./*factory.bin
     PREFIX="mediatek-filogic-"
     ;;
@@ -74,12 +74,12 @@ echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
 
 # 5. Release 说明
 case "$PLATFORM" in
-  x86-64)    TITLE="BLLW-X86-64 平台" ;;
-  allwinner) TITLE="BLLW-Allwinner 平台" ;;
-  rockchip)  TITLE="BLLW-Rockchip 平台" ;;
-  rk3568)    TITLE="BLLW-Rockchip RK3568 平台" ;;
-  mt7621)    TITLE="BLLW-ramips MT7621 平台" ;;
-  filogic)   TITLE="BLLW-MTK Filogic 平台" ;;
+  BLLW-x86-64)    TITLE="BLLW-X86-64 平台" ;;
+  BLLW-allwinner) TITLE="BLLW-Allwinner 平台" ;;
+  BLLW-rockchip)  TITLE="BLLW-Rockchip 平台" ;;
+  BLLW-rk3568)    TITLE="BLLW-Rockchip RK3568 平台" ;;
+  BLLW-mt7621)    TITLE="BLLW-ramips MT7621 平台" ;;
+  BLLW-filogic)   TITLE="BLLW-MTK Filogic 平台" ;;
   *)         TITLE="${PLATFORM} 平台" ;;
 esac
 
