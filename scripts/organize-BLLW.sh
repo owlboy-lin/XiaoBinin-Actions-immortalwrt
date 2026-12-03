@@ -74,12 +74,12 @@ echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
 
 # 5. Release 说明
 case "$PLATFORM" in
-  x86-64)    TITLE="X86-64 平台" ;;
-  allwinner) TITLE="Allwinner 平台" ;;
-  rockchip)  TITLE="Rockchip 平台" ;;
-  rk3568)    TITLE="Rockchip RK3568 平台" ;;
-  mt7621)    TITLE="ramips MT7621 平台" ;;
-  filogic)   TITLE="MTK Filogic 平台" ;;
+  x86-64)    TITLE="BLLW-X86-64 平台" ;;
+  allwinner) TITLE="BLLW-Allwinner 平台" ;;
+  rockchip)  TITLE="BLLW-Rockchip 平台" ;;
+  rk3568)    TITLE="BLLW-Rockchip RK3568 平台" ;;
+  mt7621)    TITLE="BLLW-ramips MT7621 平台" ;;
+  filogic)   TITLE="BLLW-MTK Filogic 平台" ;;
   *)         TITLE="${PLATFORM} 平台" ;;
 esac
 
@@ -90,7 +90,7 @@ esac
   if [ -n "${KERNEL_VERSION:-}" ]; then
     echo "- 内核版本：\`${KERNEL_VERSION}\`"
   fi
-  echo "- 默认 IP：\`192.168.8.1\`"
+  echo "- 默认 IP：\`192.168.89.10\`"
   echo "- 构建时间：$(date '+%Y-%m-%d %H:%M %Z')（run #${GITHUB_RUN_NUMBER}）"
   echo
   echo "> 产物已去掉平台前缀，校验和见 \`sha256sums\`。"
