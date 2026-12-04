@@ -137,7 +137,7 @@ jobs:
       # key / path 跟旧版完全一致，所以历史缓存照样能命中。
       - name: 恢复缓存
         id: cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@v6.1.0
         with:
           # 按"平台-分支-周"做 key：同一周内命中精确缓存，跨周靠 restore-keys 兜底。
           # 原来用 commit hash 做 key，上游一提交就必然 miss。
@@ -222,7 +222,7 @@ jobs:
           cd openwrt
           bash "$GITHUB_WORKSPACE/scripts/init-settings-BLLW.sh"
           bash "$GITHUB_WORKSPACE/scripts/target-patches.sh" "$PLATFORM"
-          bash "$GITHUB_WORKSPACE/scripts/packages.sh"
+          bash "$GITHUB_WORKSPACE/scripts/packages-BLLW.sh"
           bash "$GITHUB_WORKSPACE/scripts/homeproxy.sh"
           # adblock 出厂默认关闭（只改固件里的默认配置，升级时 sysupgrade 会保留用户设置）
           bash "$GITHUB_WORKSPACE/scripts/adblock-settings.sh"
@@ -266,7 +266,7 @@ jobs:
         run: df -hT /
 
       - name: 上传固件目录
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ inputs.platform }}-${{ inputs.branch }}-"$TZ"
           path: ${{ env.FIRMWARE }}
@@ -275,7 +275,7 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/scripts/organize-BLLW.sh" "${{ inputs.platform }}"
 
       - name: 发布 Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ steps.meta.outputs.release_tag }}
           name: ${{ steps.meta.outputs.release_tag }}
