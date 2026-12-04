@@ -259,8 +259,9 @@ jobs:
       - name: 编译固件
         id: compile
         working-directory: openwrt
-        run: bash "$GITHUB_WORKSPACE/scripts/build.sh" "${{ inputs.build_mode }}" "$(nproc)"
-          echo "FILE_DATE=_$(date +"%Y%m%d%H%M")" >> "$GITHUB_ENV"
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/build.sh" "${{ inputs.build_mode }}" "$(nproc)"
+          echo "FILE_DATE=$(date +"%Y%m%d%H%M")" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT" 
 
       - name: 磁盘占用（编译后）
