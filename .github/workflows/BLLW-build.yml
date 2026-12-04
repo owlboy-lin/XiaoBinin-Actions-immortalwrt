@@ -260,7 +260,6 @@ jobs:
         id: compile
         working-directory: openwrt
         run: bash "$GITHUB_WORKSPACE/scripts/build.sh" "${{ inputs.build_mode }}" "$(nproc)"
-          sudo timedatectl set-timezone "$TZ"
           echo "FILE_DATE=_$(date +"%Y%m%d%H%M")" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT" 
 
