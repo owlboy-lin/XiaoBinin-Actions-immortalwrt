@@ -261,8 +261,8 @@ jobs:
         working-directory: openwrt
         run: bash "$GITHUB_WORKSPACE/scripts/build.sh" "${{ inputs.build_mode }}" "$(nproc)"
           sudo timedatectl set-timezone "$TZ"
-          echo "FILE_DATE=_$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
-          echo "status=success" >> $GITHUB_OUTPUT
+          echo "FILE_DATE=_$(date +"%Y%m%d%H%M")" >> "$GITHUB_ENV"
+          echo "status=success" >> "$GITHUB_OUTPUT" 
 
       - name: 磁盘占用（编译后）
         if: always() && !cancelled()
