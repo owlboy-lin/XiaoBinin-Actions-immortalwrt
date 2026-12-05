@@ -85,7 +85,7 @@ esac
 # 第一步：把原文件名前加上项目名
 for f in *; do
   [[ -f $f ]] || continue
-  new="${PLATFORM}-${f}"
+  new="${PLATFORM}-${FILE_DATE}-${f}"
   if [[ $new != "$f" ]]; then
     mv -v -- "$f" "$new"
   fi
