@@ -99,7 +99,7 @@ jobs:
             echo "| 替换 golang | \`${{ inputs.golang }}\` |"
             echo "| 5G (QModem) | \`${{ inputs.with_5g }}\` |"
             echo "| 改默认 WiFi | \`${{ inputs.with_wifi_defaults }}\` |"
-            echo "| Release tag | \`${{ steps.meta.outputs.release_tag }}\` |"
+            echo "| Release tag | \`${{ steps.meta.outputs.release_tag }}\` |"      
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: 检出仓库
@@ -275,6 +275,8 @@ jobs:
           path: ${{ env.FIRMWARE }}
           
       - name: 整理产物
+        env:
+          PLATFORM: ${{ inputs.platform }}
         run: bash "$GITHUB_WORKSPACE/scripts/organize-BLLW.sh" "${{ inputs.platform }}"
 
       - name: 发布 Release

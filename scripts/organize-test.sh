@@ -82,11 +82,10 @@ case "${PLATFORM}" in
     ;;
 esac
 
-# 第一步：把 openwrt / immortalwrt 替换成自定义名称+日期
+# 第一步：把原文件名前加上项目名
 for f in *; do
   [[ -f $f ]] || continue
-  new="${f//openwrt/${Firmware_Name}${FILE_DATE}}"
-  new="${new//immortalwrt/${Firmware_Name}${FILE_DATE}}"
+  new="${PLATFORM}-${f}"
   if [[ $new != "$f" ]]; then
     mv -v -- "$f" "$new"
   fi
