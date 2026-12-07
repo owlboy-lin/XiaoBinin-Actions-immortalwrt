@@ -16,7 +16,7 @@ PLATFORM="${1:?用法: organize-test.sh <platform>}"
 : "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE 未设置}"
 : "${BRANCH:?BRANCH 未设置}"
 : "${WRT_HASH:?WRT_HASH 未设置}"
-: "${Firmware_Name:?Firmware_Name 未设置}"
+: "${PLATFORM:?PLATFORM 未设置}"
 : "${FILE_DATE:?FILE_DATE 未设置}"
 
 # 定位 target 输出目录
