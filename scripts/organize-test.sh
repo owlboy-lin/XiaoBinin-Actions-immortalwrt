@@ -5,7 +5,7 @@
 #
 # 依赖环境变量:
 #   GITHUB_WORKSPACE GITHUB_ENV BRANCH WRT_HASH
-#   Firmware_Name FILE_DATE KERNEL_VERSION(可选) GITHUB_RUN_NUMBER
+#   PLATFORM FILE_DATE KERNEL_VERSION(可选) GITHUB_RUN_NUMBER
 #
 set -euo pipefail
 shopt -s nullglob globstar
@@ -46,8 +46,8 @@ find "${GITHUB_WORKSPACE}/openwrt/bin/packages" -type f -name "*.apk" -exec cp -
 find "${TARGET_DIR}" -maxdepth 1 -type f \( -name "*.buildinfo" -o -name "*.manifest" \) -exec cp -t "${BUILDINFO_OUT}" {} +
 
 # 复制 .config、feeds.conf.default
-cp -f "${GITHUB_WORKSPACE}/openwrt/.config" "${BUILDINFO_OUT}/${Firmware_Name}.info"
-cp -f "${GITHUB_WORKSPACE}/openwrt/.config" "${FIRMWARE_OUT}/${Firmware_Name}.info"
+cp -f "${GITHUB_WORKSPACE}/openwrt/.config" "${BUILDINFO_OUT}/${PLATFORM}.info"
+cp -f "${GITHUB_WORKSPACE}/openwrt/.config" "${FIRMWARE_OUT}/${PLATFORM}.info"
 cp -f "${GITHUB_WORKSPACE}/openwrt/feeds.conf.default" "${BUILDINFO_OUT}/"
 
 # 进入固件目录做清理、重命名
