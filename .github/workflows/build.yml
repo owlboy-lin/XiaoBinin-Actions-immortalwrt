@@ -271,6 +271,13 @@ jobs:
       - name: 整理产物
         run: bash "$GITHUB_WORKSPACE/scripts/organize-test.sh" "${{ inputs.platform }}"
 
+      - name: Upload the firmware to github
+        uses: actions/upload-artifact@v7.0.1
+        if: steps.organize.outputs.status == 'success' && !cancelled()
+        with:
+          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_${{ inputs.branch }}
+          path: ${{ env.FIRMWARE }}
+
       - name: 发布 Release
         uses: softprops/action-gh-release@v3.0.5
         with:
