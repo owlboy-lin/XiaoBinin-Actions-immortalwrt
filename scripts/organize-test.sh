@@ -1,122 +1,105 @@
 #!/usr/bin/env bash
 #
-# 整理产物：清杂项 -> 按平台重命名 -> 重算校验和 -> 生成 Release 说明
-# 用法: organize.sh <platform>
+# 整理产物：分目录归档 firmware / package / buildinfo
+# 用法: organize-test.sh <platform>
+# 时间由脚本内部自动生成，格式 YYYYMMDD-HHMM
 #
-# 依赖环境变量:
-#   GITHUB_WORKSPACE GITHUB_ENV BRANCH WRT_HASH
-#   PLATFORM FILE_DATE KERNEL_VERSION(可选) GITHUB_RUN_NUMBER
+# 依赖环境变量: GITHUB_WORKSPACE / GITHUB_ENV / GITHUB_OUTPUT / BRANCH / WRT_HASH / KERNEL_VERSION(可选)
 #
 set -euo pipefail
-shopt -s nullglob globstar
+shopt -s nullglob
 
 PLATFORM="${1:?用法: organize-test.sh <platform>}"
+# 内部生成时间：YYYYMMDD-HHMM
+DATE1="$(date +"%Y%m%d-%H%M")"
+FIRMWARE_NAME="${PLATFORM}_${DATE1}"
 
 : "${GITHUB_ENV:?GITHUB_ENV 未设置}"
 : "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE 未设置}"
-: "${BRANCH:?BRANCH 未设置}"
-: "${WRT_HASH:?WRT_HASH 未设置}"
-: "${PLATFORM:?PLATFORM 未设置}"
-: "${FILE_DATE:?FILE_DATE 未设置}"
+: "${GITHUB_OUTPUT:?GITHUB_OUTPUT 未设置}"
 
-# 定位 target 输出目录
-TARGET_GLOB="${GITHUB_WORKSPACE}/openwrt/bin/targets/*/*/"
-TARGET_DIRS=( ${TARGET_GLOB} )
-if [[ ${#TARGET_DIRS[@]} -ne 1 ]]; then
-  echo "::error::期望恰好一个产物目录，实际 ${#TARGET_DIRS[@]} 个：${TARGET_DIRS[*]}" >&2
-  exit 1
-fi
-TARGET_DIR="${TARGET_DIRS[0]}"
-echo "==> 固件源目录: ${TARGET_DIR}"
+# 进入 openwrt 根目录
+cd "${GITHUB_WORKSPACE}/openwrt"
 
-# 统一 artifact 输出根目录
-ARTIFACT_ROOT="${GITHUB_WORKSPACE}/artifact"
-FIRMWARE_OUT="${ARTIFACT_ROOT}/firmware"
-PACKAGE_OUT="${ARTIFACT_ROOT}/package"
-BUILDINFO_OUT="${ARTIFACT_ROOT}/buildinfo"
+# 创建归档目录
+mkdir -p ./artifact/firmware
+mkdir -p ./artifact/package
+mkdir -p ./artifact/buildinfo
 
-rm -rf "${ARTIFACT_ROOT}"
-mkdir -p "${FIRMWARE_OUT}" "${PACKAGE_OUT}" "${BUILDINFO_OUT}"
+# 删除 targets 下的 packages 目录
+find ./bin/targets/ -type d -name "packages" -exec rm -rf {} +
 
-# 复制固件文件
-find "${TARGET_DIR}" -maxdepth 1 -type f -exec cp -t "${FIRMWARE_OUT}" {} +
-# 复制 apk 包
-find "${GITHUB_WORKSPACE}/openwrt/bin/packages" -type f -name "*.apk" -exec cp -t "${PACKAGE_OUT}" {} +
-# buildinfo / manifest
-find "${TARGET_DIR}" -maxdepth 1 -type f \( -name "*.buildinfo" -o -name "*.manifest" \) -exec cp -t "${BUILDINFO_OUT}" {} +
+# 复制 targets 下所有文件到 firmware
+while IFS= read -r -d '' f; do
+  cp -f -- "$f" ./artifact/firmware/
+done < <(find ./bin/targets/ -type f -print0)
 
-# 复制 .config、feeds.conf.default
-cp -f "${GITHUB_WORKSPACE}/openwrt/.config" "${BUILDINFO_OUT}/${PLATFORM}.info"
-cp -f "${GITHUB_WORKSPACE}/openwrt/.config" "${FIRMWARE_OUT}/${PLATFORM}.info"
-cp -f "${GITHUB_WORKSPACE}/openwrt/feeds.conf.default" "${BUILDINFO_OUT}/"
+# 复制 bin/packages 下 *.apk 到 package
+while IFS= read -r -d '' f; do
+  cp -f -- "$f" ./artifact/package/
+done < <(find ./bin/packages/ -type f -name "*.apk" -print0)
 
-# 进入固件目录做清理、重命名
-cd "${FIRMWARE_OUT}" || exit 1
+# 复制 buildinfo / manifest 到 buildinfo
+while IFS= read -r -d '' f; do
+  cp -f -- "$f" ./artifact/buildinfo/
+done < <(find ./bin/targets/ -type f \( -name "*.buildinfo" -o -name "*.manifest" \) -print0)
 
-# 不需要上传的杂项
-rm -f ./*.buildinfo ./*.json ./*.manifest ./sha256sums
-rm -rf ./packages
+cp -f ./.config ./artifact/buildinfo/"${FIRMWARE_NAME}".info
+cp -f ./.config ./artifact/firmware/"${FIRMWARE_NAME}".info
+cp -f ./feeds.conf.default ./artifact/buildinfo/
 
-# 平台规则
-PREFIX=""
-case "${PLATFORM}" in
+# 进入 firmware 目录批量重命名
+cd ./artifact/firmware/
+echo "==> 开始重命名，前缀：${FIRMWARE_NAME}_"
+
+# 各平台旧前缀映射
+case "$PLATFORM" in
   x86-64)
-    rm -f ./*.bin
+    OLD_PREFIX=""
     ;;
   allwinner)
-    PREFIX="sunxi-cortexa53-"
+    OLD_PREFIX="sunxi-cortexa53-"
     ;;
   rockchip|rk3568)
-    rm -f ./*.bin
-    PREFIX="rockchip-armv8-"
+    OLD_PREFIX="rockchip-armv8-"
     ;;
   mt7621)
-    PREFIX="ramips-mt7621-"
+    OLD_PREFIX="ramips-mt7621-"
     ;;
   filogic)
-    rm -f ./*uboot.fip ./*gpt.bin ./*preloader.bin ./*recovery.itb ./*kernel.bin ./*factory.bin
-    PREFIX="mediatek-filogic-"
+    OLD_PREFIX="mediatek-filogic-"
     ;;
   *)
-    echo "::warning::未知平台 ${PLATFORM}，只做清理不做前缀移除"
+    OLD_PREFIX=""
+    echo "::warning::未知平台 ${PLATFORM}，直接添加前缀 ${FIRMWARE_NAME}_"
     ;;
 esac
 
-# 第一步：把原文件名前加上项目名
 for f in *; do
-  [[ -f $f ]] || continue
-  new="${PLATFORM}-${FILE_DATE}-${f}"
-  if [[ $new != "$f" ]]; then
-    mv -v -- "$f" "$new"
+  [ -f "$f" ] || continue
+  if [[ -n "$OLD_PREFIX" && "$f" == *"$OLD_PREFIX"* ]]; then
+    newname="${f//"$OLD_PREFIX"/"${FIRMWARE_NAME}_"}"
+  else
+    newname="${FIRMWARE_NAME}_${f}"
   fi
+  mv -n -- "$f" "$newname"
 done
-
-# 第二步：去掉平台前缀
-if [[ -n ${PREFIX} ]]; then
-  for f in *; do
-    [[ -f $f ]] || continue
-    new="${f//${PREFIX}/}"
-    if [[ $new != "$f" ]]; then
-      mv -v -- "$f" "$new"
-    fi
-  done
-fi
 
 # 重算 sha256sums
 {
   for f in *; do
-    [[ -f $f ]] || continue
-    [[ $f == "sha256sums" ]] && continue
-    read -r sum _ < <(sha256sum -- "$f")
-    printf '%s *%s\n' "$sum" "$f"
+    [ -f "$f" ] || continue
+    if [[ "$f" == "sha256sums" ]]; then continue; fi
+    printf '%s *%s\n' "$(sha256sum -- "$f" | awk '{print $1}')" "$f"
   done
 } > sha256sums
 
-# 输出给后续步骤
-echo "FIRMWARE=${FIRMWARE_OUT}" >> "${GITHUB_ENV}"
+echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
+echo "status=success" >> "$GITHUB_OUTPUT"
 
-# 生成 release.txt
-case "${PLATFORM}" in
+# 回到工作目录生成 release.txt
+cd "${GITHUB_WORKSPACE}"
+case "$PLATFORM" in
   x86-64)    TITLE="X86-64 平台" ;;
   allwinner) TITLE="Allwinner 平台" ;;
   rockchip)  TITLE="Rockchip 平台" ;;
@@ -129,16 +112,16 @@ esac
 {
   echo "🎉 ${TITLE}"
   echo
-  echo "- 源码分支：\`${BRANCH}\`（${WRT_HASH}）"
-  if [[ -n "${KERNEL_VERSION:-}" ]]; then
+  echo "- 源码分支：\`${BRANCH}\`（${WRT_HASH:-unknown}）"
+  if [ -n "${KERNEL_VERSION:-}" ]; then
     echo "- 内核版本：\`${KERNEL_VERSION}\`"
   fi
   echo "- 默认 IP：\`192.168.8.1\`"
-  echo "- 构建时间：$(date '+%Y-%m-%d %H:%M %Z')（run #${GITHUB_RUN_NUMBER}）"
+  echo "- 构建时间：${DATE1}（run #${GITHUB_RUN_NUMBER}）"
   echo
-  echo "> 产物已去掉平台前缀，校验和见 \`sha256sums\`。"
-} > "${GITHUB_WORKSPACE}/release.txt"
+  echo "> 产物归档至 artifact 目录，文件名前缀：${FIRMWARE_NAME}_，校验和见 firmware/sha256sums。"
+} > "$GITHUB_WORKSPACE/release.txt"
 
-echo "==> 固件产物清单: ${FIRMWARE_OUT}"
-ls -lh "${FIRMWARE_OUT}"
-echo "✅ organize.sh 完成"
+echo "==> firmware 产物清单:"
+ls -lh ./openwrt/artifact/firmware/
+echo "✅ organize-test.sh 完成"

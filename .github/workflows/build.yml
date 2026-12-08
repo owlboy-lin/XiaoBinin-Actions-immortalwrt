@@ -269,9 +269,6 @@ jobs:
         run: df -hT /
 
       - name: 整理产物
-        env:
-          PLATFORM: ${{ inputs.platform }}
-          FILE_DATE: ${{ env.FILE_DATE }}
         run: bash "$GITHUB_WORKSPACE/scripts/organize-test.sh" "${{ inputs.platform }}"
 
       - name: 发布 Release
