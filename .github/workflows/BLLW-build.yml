@@ -269,11 +269,16 @@ jobs:
         run: df -hT /
           
       - name: 整理产物
-        env:
-          PLATFORM: ${{ inputs.platform }}
-          FILE_DATE: ${{ env.FILE_DATE }}
+        id: organize
         run: bash "$GITHUB_WORKSPACE/scripts/organize-test.sh" "${{ inputs.platform }}"
 
+      - name: Upload the firmware to github
+        uses: actions/upload-artifact@v7.0.1
+        if: steps.organize.outputs.status == 'success' && !cancelled()
+        with:
+          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}
+          path: ${{ env.FIRMWARE }}
+          
       - name: 发布 Release
         uses: softprops/action-gh-release@v3.0.5
         with:
