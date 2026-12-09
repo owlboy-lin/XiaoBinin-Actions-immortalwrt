@@ -75,6 +75,11 @@ jobs:
       BRANCH: ${{ inputs.branch }}
       # ccache 上限：环境变量直接给编译进程；"开启 ccache" 那步会把同样的值写进 .ccache/ccache.conf
       CCACHE_MAXSIZE: 2G
+      UPLOAD_BIN_DIR: false
+      UPLOAD_FIRMWARE: true
+      UPLOAD_BUILDINFO: true
+      UPLOAD_PACKAGE: true
+      UPLOAD_RELEASE: true
     steps:
       - name: 计算构建信息
         id: meta
@@ -272,15 +277,37 @@ jobs:
         id: organize
         run: bash "$GITHUB_WORKSPACE/scripts/organize-test.sh" "${{ inputs.platform }}"
 
+      - name: 上传 bin 目录
+        uses: actions/upload-artifact@v7.0.2
+        if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
+        with:
+          name: OpenWrt_bin${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+          path: openwrt/bin
+          
       - name: Upload the firmware to github
         uses: actions/upload-artifact@v7.0.1
-        if: steps.organize.outputs.status == 'success' && !cancelled()
+        if: steps.organize.outputs.status == 'success' && env.UPLOAD_FIRMWARE == 'true' &&!cancelled()
         with:
           name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}
           path: ${{ env.FIRMWARE }}
-          
+
+      - name: 上传配置文件
+        if: steps.organize.outputs.status == 'success' && env.UPLOAD_BUILDINFO == 'true' && !cancelled()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_buildinfo${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+          path: openwrt/artifact/buildinfo/
+
+      - name: 上传插件
+        if: steps.organize.outputs.status == 'success' && env.UPLOAD_PACKAGE == 'true' && !cancelled()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_package${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+          path: openwrt/artifact/package/
+
       - name: 发布 Release
         uses: softprops/action-gh-release@v3.0.5
+        if: steps.compile.outputs.status == 'success' && env.UPLOAD_RELEASE == 'true' && !cancelled()
         with:
           tag_name: ${{ steps.meta.outputs.release_tag }}
           name: ${{ steps.meta.outputs.release_tag }}
