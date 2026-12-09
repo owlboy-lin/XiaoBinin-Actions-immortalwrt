@@ -99,7 +99,7 @@ jobs:
             echo "| 替换 golang | \`${{ inputs.golang }}\` |"
             echo "| 5G (QModem) | \`${{ inputs.with_5g }}\` |"
             echo "| 改默认 WiFi | \`${{ inputs.with_wifi_defaults }}\` |"
-            echo "| Release tag | \`${{ steps.meta.outputs.release_tag }}\` |"   
+            echo "| Release tag | \`${{ steps.meta.outputs.release_tag }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: 检出仓库
@@ -137,7 +137,7 @@ jobs:
       # key / path 跟旧版完全一致，所以历史缓存照样能命中。
       - name: 恢复缓存
         id: cache
-        uses: actions/cache/restore@v6.1.0
+        uses: actions/cache/restore@v6
         with:
           # 按"平台-分支-周"做 key：同一周内命中精确缓存，跨周靠 restore-keys 兜底。
           # 原来用 commit hash 做 key，上游一提交就必然 miss。
@@ -259,28 +259,17 @@ jobs:
       - name: 编译固件
         id: compile
         working-directory: openwrt
-        run: |
-          bash "$GITHUB_WORKSPACE/scripts/build.sh" "${{ inputs.build_mode }}" "$(nproc)"
-          echo "FILE_DATE=$(date +"%Y%m%d%H%M")" >> "$GITHUB_ENV"
-          echo "status=success" >> "$GITHUB_OUTPUT" 
+        run: bash "$GITHUB_WORKSPACE/scripts/build.sh" "${{ inputs.build_mode }}" "$(nproc)"
 
       - name: 磁盘占用（编译后）
         if: always() && !cancelled()
         run: df -hT /
 
       - name: 整理产物
-        id: organize
-        run: bash "$GITHUB_WORKSPACE/scripts/organize-test.sh" "${{ inputs.platform }}"
-
-      - name: Upload the firmware to github
-        uses: actions/upload-artifact@v7.0.1
-        if: steps.organize.outputs.status == 'success' && !cancelled()
-        with:
-          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_${{ inputs.branch }}
-          path: ${{ env.FIRMWARE }}
+        run: bash "$GITHUB_WORKSPACE/scripts/organize.sh" "${{ inputs.platform }}"
 
       - name: 发布 Release
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.release_tag }}
           name: ${{ steps.meta.outputs.release_tag }}
@@ -310,7 +299,7 @@ jobs:
 
       - name: 保存缓存（编译失败也存）
         if: ${{ !cancelled() && steps.cache-check.outputs.ready == '1' }}
-        uses: actions/cache/save@v6.1.0
+        uses: actions/cache/save@v6
         with:
           key: ${{ steps.cache.outputs.cache-primary-key }}
           path: |
