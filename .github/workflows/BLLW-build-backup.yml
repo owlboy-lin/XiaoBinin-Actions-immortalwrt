@@ -288,7 +288,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.1
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_FIRMWARE == 'true' &&!cancelled()
         with:
-          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}
+          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_firmware
           path: ${{ env.FIRMWARE }}
 
       - name: 上传配置文件
