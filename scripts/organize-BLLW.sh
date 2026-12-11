@@ -12,7 +12,7 @@ shopt -s nullglob
 PLATFORM="${1:?用法: organize-test.sh <platform>}"
 # 内部生成时间：YYYYMMDD-HHMM
 DATE1="$(date +"%Y%m%d-%H%M")"
-FIRMWARE_NAME="${PLATFORM}_${DATE1}"
+FIRMWARE_NAME="BLLW-${PLATFORM}_${DATE1}"
 
 : "${GITHUB_ENV:?GITHUB_ENV 未设置}"
 : "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE 未设置}"

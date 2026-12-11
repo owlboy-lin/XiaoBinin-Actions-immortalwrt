@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: "平台标识（ BLLW-x86-64 / BLLW-allwinner / BLLW-rockchip / BLLW-mt7621 / BLLW-filogic ），用于缓存 key、产物整理和 Release 命名"
+        description: "平台标识（ x86-64 / allwinner / rockchip / mt7621 / filogic ），用于缓存 key、产物整理和 Release 命名"
         required: true
         type: string
       branch:
@@ -275,7 +275,7 @@ jobs:
           
       - name: 整理产物
         id: organize
-        run: bash "$GITHUB_WORKSPACE/scripts/organize-test.sh" "${{ inputs.platform }}"
+        run: bash "$GITHUB_WORKSPACE/scripts/organize-BLLW.sh" "${{ inputs.platform }}"
 
       - name: 上传 bin 目录
         uses: actions/upload-artifact@v7.0.2
