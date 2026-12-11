@@ -80,6 +80,7 @@ jobs:
       UPLOAD_BUILDINFO: true
       UPLOAD_PACKAGE: true
       UPLOAD_RELEASE: true
+      
     steps:
       - name: 计算构建信息
         id: meta

@@ -75,6 +75,12 @@ jobs:
       BRANCH: ${{ inputs.branch }}
       # ccache 上限：环境变量直接给编译进程；"开启 ccache" 那步会把同样的值写进 .ccache/ccache.conf
       CCACHE_MAXSIZE: 2G
+      UPLOAD_BIN_DIR: false
+      UPLOAD_FIRMWARE: true
+      UPLOAD_BUILDINFO: true
+      UPLOAD_PACKAGE: true
+      UPLOAD_RELEASE: true
+      
     steps:
       - name: 计算构建信息
         id: meta
