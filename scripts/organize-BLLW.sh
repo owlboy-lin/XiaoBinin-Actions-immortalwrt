@@ -1,85 +1,111 @@
 #!/usr/bin/env bash
 #
-# 整理产物：清杂项 -> 按平台重命名 -> 重算校验和 -> 生成 Release 说明
-# 用法: organize.sh <platform>
+# 整理产物：分目录归档 firmware / package / buildinfo
+# 用法: organize-test.sh <platform>
+# 时间由脚本内部自动生成，格式 YYYYMMDD-HHMM
 #
-# 依赖环境变量: GITHUB_WORKSPACE / GITHUB_ENV / BRANCH / WRT_HASH / KERNEL_VERSION(可选)
+# 依赖环境变量: GITHUB_WORKSPACE / GITHUB_ENV / GITHUB_OUTPUT / BRANCH / WRT_HASH / KERNEL_VERSION(可选)
 #
 set -euo pipefail
 shopt -s nullglob
 
-PLATFORM="${1:?用法: organize.sh <platform>}"
+PLATFORM="${1:?用法: organize-test.sh <platform>}"
+# 内部生成时间：YYYYMMDD-HHMM
+DATE1="$(date +"%Y%m%d-%H%M")"
+FIRMWARE_NAME="${PLATFORM}_${DATE1}"
+
 : "${GITHUB_ENV:?GITHUB_ENV 未设置}"
 : "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE 未设置}"
+: "${GITHUB_OUTPUT:?GITHUB_OUTPUT 未设置}"
 
-TARGET_DIRS=(openwrt/bin/targets/*/*/)
-if [ "${#TARGET_DIRS[@]}" -ne 1 ]; then
-  echo "::error::期望恰好一个产物目录，实际 ${#TARGET_DIRS[@]} 个：${TARGET_DIRS[*]}" >&2
-  exit 1
-fi
-cd "${TARGET_DIRS[0]}"
-echo "==> 产物目录: $PWD"
+# 进入 openwrt 根目录
+cd "${GITHUB_WORKSPACE}/openwrt"
 
-# 1. 不需要上传的东西
-rm -f ./*.buildinfo ./*.json ./*.manifest ./sha256sums
-rm -rf ./packages
+# 创建归档目录
+mkdir -p ./artifact/firmware
+mkdir -p ./artifact/package
+mkdir -p ./artifact/buildinfo
 
-# 2. 按平台决定保留哪些文件、去掉哪个文件名前缀
-PREFIX=""
+# 删除 targets 下的 packages 目录
+find ./bin/targets/ -type d -name "packages" -exec rm -rf {} +
+
+# 复制 targets 下所有文件到 firmware
+while IFS= read -r -d '' f; do
+  cp -f -- "$f" ./artifact/firmware/
+done < <(find ./bin/targets/ -type f -print0)
+
+# 复制 bin/packages 下 *.apk 到 package
+while IFS= read -r -d '' f; do
+  cp -f -- "$f" ./artifact/package/
+done < <(find ./bin/packages/ -type f -name "*.apk" -print0)
+
+# 复制 buildinfo / manifest 到 buildinfo
+while IFS= read -r -d '' f; do
+  cp -f -- "$f" ./artifact/buildinfo/
+done < <(find ./bin/targets/ -type f \( -name "*.buildinfo" -o -name "*.manifest" \) -print0)
+
+cp -f ./.config ./artifact/buildinfo/"${FIRMWARE_NAME}".info
+cp -f ./.config ./artifact/firmware/"${FIRMWARE_NAME}".info
+cp -f ./feeds.conf.default ./artifact/buildinfo/
+
+# 进入 firmware 目录批量重命名
+cd ./artifact/firmware/
+echo "==> 开始重命名，前缀：${FIRMWARE_NAME}_"
+
+# 各平台旧前缀映射
 case "$PLATFORM" in
-  BLLW-x86-64)
-    rm -f ./*.bin
+  x86-64)
+    OLD_PREFIX=""
     ;;
-  BLLW-allwinner)
-    PREFIX="sunxi-cortexa53-"
+  allwinner)
+    OLD_PREFIX="sunxi-cortexa53-"
     ;;
-  BLLW-rockchip|BLLW-rk3568)
-    rm -f ./*.bin
-    PREFIX="rockchip-armv8-"
+  rockchip|rk3568)
+    OLD_PREFIX="rockchip-armv8-"
     ;;
-  BLLW-mt7621)
-    PREFIX="ramips-mt7621-"
+  mt7621)
+    OLD_PREFIX="ramips-mt7621-"
     ;;
-  BLLW-filogic)
-    rm -f ./*uboot.fip ./*gpt.bin ./*preloader.bin ./*recovery.itb ./*kernel.bin ./*factory.bin
-    PREFIX="mediatek-filogic-"
+  filogic)
+    OLD_PREFIX="mediatek-filogic-"
     ;;
   *)
-    echo "::warning::未知平台 ${PLATFORM}，只做清理不做重命名"
+    OLD_PREFIX=""
+    echo "::warning::未知平台 ${PLATFORM}，直接添加前缀 ${FIRMWARE_NAME}_"
     ;;
 esac
 
-# 3. 去掉文件名里冗余的平台前缀
-if [ -n "$PREFIX" ]; then
-  for f in *; do
-    [ -f "$f" ] || continue
-    case "$f" in
-      *"$PREFIX"*)
-        mv -v -- "$f" "${f//"$PREFIX"/}"
-        ;;
-    esac
-  done
-fi
+for f in *; do
+  [ -f "$f" ] || continue
+  if [[ -n "$OLD_PREFIX" && "$f" == *"$OLD_PREFIX"* ]]; then
+    newname="${f//"$OLD_PREFIX"/"${FIRMWARE_NAME}_"}"
+  else
+    newname="${FIRMWARE_NAME}_${f}"
+  fi
+  mv -n -- "$f" "$newname"
+done
 
-# 4. 重命名后原来的 sha256sums 已经对不上，重算一份
+# 重算 sha256sums
 {
   for f in *; do
     [ -f "$f" ] || continue
-    if [ "$f" = "sha256sums" ]; then continue; fi
+    if [[ "$f" == "sha256sums" ]]; then continue; fi
     printf '%s *%s\n' "$(sha256sum -- "$f" | awk '{print $1}')" "$f"
   done
 } > sha256sums
 
 echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
+echo "status=success" >> "$GITHUB_OUTPUT"
 
-# 5. Release 说明
+# 回到工作目录生成 release.txt
+cd "${GITHUB_WORKSPACE}"
 case "$PLATFORM" in
-  BLLW-x86-64)    TITLE="BLLW-X86-64 平台" ;;
-  BLLW-allwinner) TITLE="BLLW-Allwinner 平台" ;;
-  BLLW-rockchip)  TITLE="BLLW-Rockchip 平台" ;;
-  BLLW-rk3568)    TITLE="BLLW-Rockchip RK3568 平台" ;;
-  BLLW-mt7621)    TITLE="BLLW-ramips MT7621 平台" ;;
-  BLLW-filogic)   TITLE="BLLW-MTK Filogic 平台" ;;
+  x86-64)    TITLE="X86-64 平台" ;;
+  allwinner) TITLE="Allwinner 平台" ;;
+  rockchip)  TITLE="Rockchip 平台" ;;
+  rk3568)    TITLE="Rockchip RK3568 平台" ;;
+  mt7621)    TITLE="ramips MT7621 平台" ;;
+  filogic)   TITLE="MTK Filogic 平台" ;;
   *)         TITLE="${PLATFORM} 平台" ;;
 esac
 
@@ -90,12 +116,12 @@ esac
   if [ -n "${KERNEL_VERSION:-}" ]; then
     echo "- 内核版本：\`${KERNEL_VERSION}\`"
   fi
-  echo "- 默认 IP：\`192.168.89.10\`"
-  echo "- 构建时间：$(date '+%Y-%m-%d %H:%M %Z')（run #${GITHUB_RUN_NUMBER}）"
+  echo "- 默认 IP：\`192.168.8.1\`"
+  echo "- 构建时间：${DATE1}（run #${GITHUB_RUN_NUMBER}）"
   echo
-  echo "> 产物已去掉平台前缀，校验和见 \`sha256sums\`。"
+  echo "> 产物归档至 artifact 目录，文件名前缀：${FIRMWARE_NAME}_，校验和见 firmware/sha256sums。"
 } > "$GITHUB_WORKSPACE/release.txt"
 
-echo "==> 产物清单:"
-ls -lh
-echo "✅ organize.sh 完成"
+echo "==> firmware 产物清单:"
+ls -lh ./openwrt/artifact/firmware/
+echo "✅ organize-test.sh 完成"
