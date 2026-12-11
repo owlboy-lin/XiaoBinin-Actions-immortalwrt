@@ -116,7 +116,7 @@ esac
   if [ -n "${KERNEL_VERSION:-}" ]; then
     echo "- 内核版本：\`${KERNEL_VERSION}\`"
   fi
-  echo "- 默认 IP：\`192.168.8.1\`"
+  echo "- 默认 IP：\`192.168.24.10\`"
   echo "- 构建时间：${DATE1}（run #${GITHUB_RUN_NUMBER}）"
   echo
   echo "> 产物归档至 artifact 目录，文件名前缀：${FIRMWARE_NAME}_，校验和见 firmware/sha256sums。"
@@ -124,4 +124,4 @@ esac
 
 echo "==> firmware 产物清单:"
 ls -lh ./openwrt/artifact/firmware/
-echo "✅ organize-test.sh 完成"
+echo "✅ organize-JBT.sh 完成"
