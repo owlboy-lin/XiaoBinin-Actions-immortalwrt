@@ -276,7 +276,7 @@ jobs:
           
       - name: 整理产物
         id: organize
-        run: bash "$GITHUB_WORKSPACE/scripts/organize-BLLW.sh" "${{ inputs.platform }}"
+        run: bash "$GITHUB_WORKSPACE/scripts/organize-JBT.sh" "${{ inputs.platform }}"
 
       - name: 上传 bin 目录
         uses: actions/upload-artifact@v7.0.2
