@@ -23,7 +23,7 @@ jobs:
   build:
     uses: ./.github/workflows/JBT-build.yml
     with:
-      platform: X86-64
+      platform: JBT-x86-64
       branch: openwrt-25.12
       configs: configs/Target-X86-BLLW.txt,configs/Packages-BLLW.txt,configs/Packages-5G.txt
       clash_core: amd64

@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: "平台标识（ x86-64 / allwinner / rockchip / mt7621 / filogic ），用于缓存 key、产物整理和 Release 命名"
+        description: "平台标识（ JBT-x86-64 / JBT-allwinner / JBT-rockchip / JBT-mt7621 / JBT-filogic ），用于缓存 key、产物整理和 Release 命名"
         required: true
         type: string
       branch:
@@ -286,24 +286,24 @@ jobs:
           path: openwrt/bin
           
       - name: Upload the firmware to github
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_FIRMWARE == 'true' &&!cancelled()
         with:
-          name: JBT-${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_firmware
+          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_firmware
           path: ${{ env.FIRMWARE }}
 
       - name: 上传配置文件
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_BUILDINFO == 'true' && !cancelled()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: JBT-${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_buildinfo
+          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_buildinfo
           path: openwrt/artifact/buildinfo/
 
       - name: 上传插件
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_PACKAGE == 'true' && !cancelled()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: JBT-${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_package
+          name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_package
           path: openwrt/artifact/package/
 
       - name: 发布 Release

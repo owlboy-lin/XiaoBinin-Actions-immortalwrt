@@ -12,7 +12,7 @@ shopt -s nullglob
 PLATFORM="${1:?用法: organize-test.sh <platform>}"
 # 内部生成时间：YYYYMMDD-HHMM
 DATE1="$(date +"%Y%m%d-%H%M")"
-FIRMWARE_NAME="JBT-${PLATFORM}_${DATE1}"
+FIRMWARE_NAME="${PLATFORM}_${DATE1}"
 
 : "${GITHUB_ENV:?GITHUB_ENV 未设置}"
 : "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE 未设置}"
@@ -54,19 +54,19 @@ echo "==> 开始重命名，前缀：${FIRMWARE_NAME}_"
 
 # 各平台旧前缀映射
 case "$PLATFORM" in
-  x86-64)
+  JBT-x86-64)
     OLD_PREFIX=""
     ;;
-  allwinner)
+  JBT-allwinner)
     OLD_PREFIX="sunxi-cortexa53-"
     ;;
-  rockchip|rk3568)
+  JBT-rockchip|JBT-rk3568)
     OLD_PREFIX="rockchip-armv8-"
     ;;
-  mt7621)
+  JBT-mt7621)
     OLD_PREFIX="ramips-mt7621-"
     ;;
-  filogic)
+  JBT-filogic)
     OLD_PREFIX="mediatek-filogic-"
     ;;
   *)
@@ -100,12 +100,12 @@ echo "status=success" >> "$GITHUB_OUTPUT"
 # 回到工作目录生成 release.txt
 cd "${GITHUB_WORKSPACE}"
 case "$PLATFORM" in
-  x86-64)    TITLE="X86-64 平台" ;;
-  allwinner) TITLE="Allwinner 平台" ;;
-  rockchip)  TITLE="Rockchip 平台" ;;
-  rk3568)    TITLE="Rockchip RK3568 平台" ;;
-  mt7621)    TITLE="ramips MT7621 平台" ;;
-  filogic)   TITLE="MTK Filogic 平台" ;;
+  JBT-x86-64)    TITLE="X86-64 平台" ;;
+  JBT-allwinner) TITLE="Allwinner 平台" ;;
+  JBT-rockchip)  TITLE="Rockchip 平台" ;;
+  JBT-rk3568)    TITLE="Rockchip RK3568 平台" ;;
+  JBT-mt7621)    TITLE="ramips MT7621 平台" ;;
+  JBT-filogic)   TITLE="MTK Filogic 平台" ;;
   *)         TITLE="${PLATFORM} 平台" ;;
 esac
 
