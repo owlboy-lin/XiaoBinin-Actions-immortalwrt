@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    uses: ./.github/workflows/build.yml
+    uses: ./.github/workflows/JBT-build.yml
     with:
       platform: JBT-x86-64
       branch: master
