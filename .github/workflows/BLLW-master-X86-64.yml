@@ -20,7 +20,7 @@ jobs:
   build:
     uses: ./.github/workflows/BLLW-build.yml
     with:
-      platform: x86-64
+      platform: BLLW-x86-64
       branch: master
       configs: configs/Target-X86-BLLW.txt,configs/Packages-BLLW.txt,configs/Packages-5G.txt
       clash_core: amd64
