@@ -51,4 +51,4 @@ if [ -d package/feeds ]; then
 fi
 echo "悬空软链数量: $(find package/feeds -xtype l 2>/dev/null | wc -l)"
 
-echo "✅ packages.sh 完成"
+echo "✅ packages-BLLW.sh 完成"
