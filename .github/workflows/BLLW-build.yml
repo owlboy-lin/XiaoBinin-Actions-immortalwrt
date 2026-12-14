@@ -276,7 +276,7 @@ jobs:
           
       - name: 整理产物
         id: organize
-        run: bash "$GITHUB_WORKSPACE/scripts/organize-test.sh" "${{ inputs.platform }}"
+        run: bash "$GITHUB_WORKSPACE/scripts/organize-BLLW.sh" "${{ inputs.platform }}"
 
       - name: 上传 bin 目录
         uses: actions/upload-artifact@v7.0.2
@@ -286,7 +286,7 @@ jobs:
           path: openwrt/bin
           
       - name: Upload the firmware to github
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_FIRMWARE == 'true' &&!cancelled()
         with:
           name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_firmware
