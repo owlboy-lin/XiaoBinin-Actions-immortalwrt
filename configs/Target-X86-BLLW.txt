@@ -32,6 +32,20 @@ CONFIG_PACKAGE_kmod-w83627hf-wdt=y
 # 插件调整
 # CONFIG_PACKAGE_luci-app-dockerman is not set
 
+# ImmortalWrt 项目 squashfs 需要以下设置
+# CONFIG_TARGET_ROOTFS_INITRAMFS is not set
+CONFIG_PACKAGE_mkf2fs=y
+
+# f2fs overlay 配套（缺一容易 overlay 挂载失败）
+CONFIG_PACKAGE_mkf2fs=y
+CONFIG_PACKAGE_kmod-fs-f2fs=y
+CONFIG_PACKAGE_f2fs-tools=y
+
+
+# 块挂载、自动挂载（overlay 依赖）
+CONFIG_PACKAGE_block-mount=y
+CONFIG_PACKAGE_fstools=y
+
 # 自用必备
 CONFIG_KERNEL_DEBUG_INFO=y
 CONFIG_KERNEL_DEBUG_INFO_BTF=y
