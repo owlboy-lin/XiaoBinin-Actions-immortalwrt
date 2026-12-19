@@ -36,7 +36,7 @@ clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 clone https://github.com/muink/luci-app-netspeedtest.git luci-app-netspeedtest -b master
 clone https://github.com/nikkinikki-org/OpenWrt-nikki.git luci-app-nikki -b main
 clone https://github.com/nikkinikki-org/OpenWrt-momo.git luci-app-momo -b main
-clone https://github.com/QiuSimons/luci-app-daed.git luci-app-daed -b master
+clone https://github.com/QiuSimons/luci-app-daed.git luci-app-daed -b kix
 # 流量监控（luci 前端 + bandix 核心包；核心是预编译二进制，按架构从 release 下载）
 clone https://github.com/timsaya/luci-app-bandix.git luci-app-bandix -b main
 clone https://github.com/timsaya/openwrt-bandix.git openwrt-bandix -b main
