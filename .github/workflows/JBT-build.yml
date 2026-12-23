@@ -221,14 +221,14 @@ jobs:
               echo "::error file=$f::配置文件不存在，请检查调用方 workflow 的 configs 输入"
               exit 1
             fi
-            echo "==> 追加 $f"
+            echo "==> 追加 $f"SSS
             cat "$f" >> openwrt/.config
           done
 
           cd openwrt
           bash "$GITHUB_WORKSPACE/scripts/init-settings-JBT.sh"
           bash "$GITHUB_WORKSPACE/scripts/target-patches.sh" "$PLATFORM"
-          bash "$GITHUB_WORKSPACE/scripts/packages.sh"
+          bash "$GITHUB_WORKSPACE/scripts/packages-BLLW.sh"
           bash "$GITHUB_WORKSPACE/scripts/homeproxy.sh"
           # adblock 出厂默认关闭（只改固件里的默认配置，升级时 sysupgrade 会保留用户设置）
           bash "$GITHUB_WORKSPACE/scripts/adblock-settings.sh"
@@ -286,11 +286,11 @@ jobs:
           path: openwrt/bin
           
       - name: Upload the firmware to github
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.02
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_FIRMWARE == 'true' &&!cancelled()
         with:
           name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_firmware
-          path: ${{ env.FIRMWARE }}
+          path: openwrt/artifact/firmware/
 
       - name: 上传配置文件
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_BUILDINFO == 'true' && !cancelled()
