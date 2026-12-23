@@ -47,10 +47,10 @@ CONFIG_PACKAGE_block-mount=y
 CONFIG_PACKAGE_fstools=y
 
 # 自用必备
-CONFIG_KERNEL_DEBUG_INFO=y
 
 # 不启用 BPF/BTF：无 daed/nikki/momo 后没有任何包需要它，
 # 关掉可避免现场编译 LLVM BPF 工具链与产出 BTF 段
+# CONFIG_KERNEL_DEBUG_INFO is not set
 # CONFIG_KERNEL_DEBUG_INFO_BTF is not set
 # CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES is not set
 # CONFIG_BPF_TOOLCHAIN_BUILD_LLVM is not set
