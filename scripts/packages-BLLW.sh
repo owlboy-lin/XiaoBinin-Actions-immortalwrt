@@ -14,8 +14,10 @@ clone() {
 
 echo "==> 删除 feeds 中要被覆盖的插件"
 rm -rf feeds/packages/net/mosdns
+rm -rf feeds/packages/net/adguardhome
 rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
 rm -rf feeds/luci/applications/{luci-app-mosdns,luci-app-passwall,luci-app-smartdns}
+rm -rf feeds/luci/applications/luci-app-adguardhome
 
 echo "==> 克隆依赖插件"
 # passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
@@ -42,6 +44,10 @@ clone https://github.com/timsaya/luci-app-bandix.git luci-app-bandix -b main
 clone https://github.com/timsaya/openwrt-bandix.git openwrt-bandix -b main
 # 网盘（alist 的继任者，取代已失效的 aliyundrive-webdav）
 clone https://github.com/sbwml/luci-app-openlist2.git luci-app-openlist2 -b main
+
+## MedyMa/luci-app
+clone https://github.com/MedyMa/luci-app.git
+mv luci-app/Luci-app/luci-app-adguardhome package/luci-app-adguardhome
 
 popd > /dev/null
 
