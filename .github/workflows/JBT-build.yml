@@ -286,7 +286,7 @@ jobs:
           path: openwrt/bin
           
       - name: Upload the firmware to github
-        uses: actions/upload-artifact@v7.02
+        uses: actions/upload-artifact@v7.0.2
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_FIRMWARE == 'true' &&!cancelled()
         with:
           name: ${{ inputs.platform }}_${{ env.FILE_DATE }}_immortalwrt_${{ inputs.branch }}_firmware
