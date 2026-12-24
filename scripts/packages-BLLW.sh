@@ -48,7 +48,7 @@ clone https://github.com/sbwml/luci-app-openlist2.git luci-app-openlist2 -b main
 
 ## MedyMa/luci-app
 clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
-mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/luci-app-adguardhome
+mv package/MedyMa-app/Luci-app/luci-app-adguardhome luci-app-adguardhome
 rm -rf package/MedyMa-app
 
 popd > /dev/null
