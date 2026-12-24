@@ -23,16 +23,15 @@ rm -rf feeds/luci/applications/luci-app-adguardhome
 echo "==> 克隆依赖插件"
 # passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
 clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
-clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
 
 mkdir -p package/small
 pushd package/small > /dev/null
 
 clone https://github.com/eamonxg/luci-theme-aurora.git luci-theme-aurora -b master
-clone https://github.com/gaobin89/luci-app-timecontrol.git luci-app-timecontrol -b js
-clone https://github.com/gdy666/luci-app-lucky.git luci-app-lucky -b main
+# clone https://github.com/gaobin89/luci-app-timecontrol.git luci-app-timecontrol -b js
+# clone https://github.com/gdy666/luci-app-lucky.git luci-app-lucky -b main
 # smartdns
-clone https://github.com/pymumu/luci-app-smartdns.git luci-app-smartdns -b master
+# clone https://github.com/pymumu/luci-app-smartdns.git luci-app-smartdns -b master
 # clone https://github.com/VIKINGYFY/packages.git VIKINGYFY-packages -b main
 clone https://github.com/Openwrt-Passwall/openwrt-passwall.git luci-app-passwall -b main
 clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwall2 -b main
