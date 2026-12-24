@@ -23,7 +23,7 @@ rm -rf feeds/luci/applications/luci-app-adguardhome
 echo "==> 克隆依赖插件"
 # passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
 clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
-git clone --depth 1 https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
+clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
 
 mkdir -p package/small
 pushd package/small > /dev/null
