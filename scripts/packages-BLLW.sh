@@ -41,10 +41,10 @@ clone https://github.com/nikkinikki-org/OpenWrt-nikki.git luci-app-nikki -b main
 clone https://github.com/nikkinikki-org/OpenWrt-momo.git luci-app-momo -b main
 clone https://github.com/QiuSimons/luci-app-daed.git luci-app-daed -b kix
 # 流量监控（luci 前端 + bandix 核心包；核心是预编译二进制，按架构从 release 下载）
-clone https://github.com/timsaya/luci-app-bandix.git luci-app-bandix -b mainS
+clone https://github.com/timsaya/luci-app-bandix.git luci-app-bandix -b main
 clone https://github.com/timsaya/openwrt-bandix.git openwrt-bandix -b main
 # 网盘（alist 的继任者，取代已失效的 aliyundrive-webdav）
-clone https://github.com/sbwml/luci-app-openlist2.git luci-app-openlist2 -b main
+# clone https://github.com/sbwml/luci-app-openlist2.git luci-app-openlist2 -b main
 
 ## MedyMa/luci-app
 clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
