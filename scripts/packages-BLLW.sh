@@ -53,29 +53,29 @@ rm -rf package/MedyMa-app
 
 popd > /dev/null
 
-echo "==> 修补 helloworld 插件的源码包/依赖问题"
-SSR_DIR="package/small/luci-app-ssr-plus"
+# echo "==> 修补 helloworld 插件的源码包/依赖问题"
+# SSR_DIR="package/small/luci-app-ssr-plus"
 
 # 1) simple-obfs：Makefile 里的 PKG_MIRROR_HASH 是「不含 libcork 子模块」时打包算出来的。
 #    现在 download.mk 会把子模块一起打进源码包，哈希必然对不上，download 阶段直接失败。
 #    删掉这一行：照常打包，只是不再校验那个过期的哈希。
-if [ -f "${SSR_DIR}/simple-obfs/Makefile" ]; then
-  sed -i '/^PKG_MIRROR_HASH/d' "${SSR_DIR}/simple-obfs/Makefile"
-  # gcc 14 起「隐式函数声明 / 指针整型转换」直接算 error，2019 年的老代码放行成警告
-  sed -i '/^PKG_INSTALL:=1$/a TARGET_CFLAGS += -Wno-error=implicit-function-declaration -Wno-error=int-conversion' \
-    "${SSR_DIR}/simple-obfs/Makefile"
-  echo "    simple-obfs: 已移除过期的 PKG_MIRROR_HASH，并放行 gcc14 的兼容性告警"
-fi
+# if [ -f "${SSR_DIR}/simple-obfs/Makefile" ]; then
+#   sed -i '/^PKG_MIRROR_HASH/d' "${SSR_DIR}/simple-obfs/Makefile"
+#   # gcc 14 起「隐式函数声明 / 指针整型转换」直接算 error，2019 年的老代码放行成警告
+#   sed -i '/^PKG_INSTALL:=1$/a TARGET_CFLAGS += -Wno-error=implicit-function-declaration -Wno-error=int-conversion' \
+#     "${SSR_DIR}/simple-obfs/Makefile"
+#   echo "    simple-obfs: 已移除过期的 PKG_MIRROR_HASH，并放行 gcc14 的兼容性告警"
+# fi
 
 # 2) xray-core：Build/Install 会调用 $(STAGING_DIR_HOST)/bin/upx 压缩 xray，
 #    依赖由 UPX_HOST_MK 探测得来。runner 上 feeds 的 upx 5.0.1 虽然跑了 host-compile，
 #    却没有任何产物（staging_dir/host/bin/upx 不存在），于是 xray 装包时报
 #    "upx: No such file or directory" -> Error 127。
 #    清空 UPX_HOST_MK：不再依赖 upx/host，也不再调用 upx（xray 不压缩，体积略大）。
-if [ -f "${SSR_DIR}/xray-core/Makefile" ]; then
-  sed -i 's|^UPX_HOST_MK:=.*|UPX_HOST_MK:=|' "${SSR_DIR}/xray-core/Makefile"
-  echo "    xray-core: 已禁用 upx 压缩（UPX_HOST_MK 置空）"
-fi
+# if [ -f "${SSR_DIR}/xray-core/Makefile" ]; then
+#   sed -i 's|^UPX_HOST_MK:=.*|UPX_HOST_MK:=|' "${SSR_DIR}/xray-core/Makefile"
+#   echo "    xray-core: 已禁用 upx 压缩（UPX_HOST_MK 置空）"
+# fi
 
 echo "==> 清理悬空软链（feeds 目录已删除、又没有补回来的那些包）"
 if [ -d package/feeds ]; then
