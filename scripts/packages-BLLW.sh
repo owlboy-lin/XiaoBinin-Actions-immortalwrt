@@ -51,12 +51,6 @@ clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
 mv package/MedyMa-app/Luci-app/luci-app-adguardhome luci-app-adguardhome
 rm -rf package/MedyMa-app
 
-## kenzok8/small-package
-clone https://github.com/kenzok8/small-package.git package/kenzok8-small-package
-mv package/kenzok8-small-package/honk honk
-mv package/kenzok8-small-package/luci-app-honk luci-app-honk
-rm -rf package/kenzok8-small-package
-
 
 popd > /dev/null
 
